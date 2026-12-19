@@ -534,7 +534,7 @@ docs = ">=3.14"
 
 [package.metadata]
 requires-dist = [
-    { name = "cryptography", marker = "extra == 'cryptography'", specifier = ">=50.0.2" },
+    { name = "cryptography", marker = "extra == 'cryptography'", specifier = ">=51.0.1" },
     { name = "pyjoyment", specifier = ">=0.4.0" },
 ]
 provides-extras = ["cryptography"]
