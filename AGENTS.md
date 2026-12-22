@@ -436,20 +436,23 @@ endpoints of AWS that it needs with an application of Pyjoyment.
 
 ## Development
 
-The distribution depends on the release of Pyjoyment on PyPI, with the lowest
-version that has what it uses, which `uv.lock` pins. A change of Pyjoyment that
-is not released yet is its Git repository in `[tool.uv.sources]` of
-`pyproject.toml`, until its release, and not a path to the checkout next to
-this one: uv applies the sources of a dependency of Git, so whoever installs
-the distribution from Git would get a subdirectory of this repository that
-does not exist. The lowest version is then the one of Git, as `0.2.1.dev1`,
-which PyPI does not have, so that an installation of PyPI fails to resolve it
-rather than to import what the release has not, and so does pip of Git, which
-does not read `[tool.uv.sources]`, so `README.md` installs the development
-version with `uv pip`, and the workflow Build
-installs the wheel with the Pyjoyment of `uv.lock`, of `uv export`, as the
-wheel does not name the source. The tests lay the checkout next to this one over it with
-`--with-editable`, so that they test what is there:
+The distribution depends on the release of Pyjoyment on PyPI. Its lowest
+version is the one that has what the distribution uses, and only `dependencies`
+of `pyproject.toml` names it. A pull request of Renovate that raises it is
+merged when the distribution needs the newer release, and closed otherwise:
+Lock file maintenance moves `uv.lock`, which CI tests with, to the newest
+release either way. A change of Pyjoyment that is not released yet is its Git
+repository in `[tool.uv.sources]` of `pyproject.toml`, until its release, and
+not a path to the checkout next to this one: uv applies the sources of a
+dependency of Git, so whoever installs the distribution from Git would get a
+subdirectory of this repository that does not exist. The lowest version is then
+the one of Git, as `0.2.1.dev1`, which PyPI does not have, so that an
+installation of PyPI fails to resolve it rather than to import what the release
+has not, and so does pip of Git, which does not read `[tool.uv.sources]`, so
+`README.md` installs the development version with `uv pip`, and the workflow
+Build installs the wheel with the Pyjoyment of `uv.lock`, of `uv export`, as
+the wheel does not name the source. The tests lay the checkout next to this one
+over it with `--with-editable`, so that they test what is there:
 
 ```sh
 mise exec -- uv sync
