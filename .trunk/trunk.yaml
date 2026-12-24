@@ -101,7 +101,8 @@ lint:
     - bandit
     # black: Python formatter; ruff formats the code
     - black
-    # checkov: scanner for infrastructure as code; there is none here
+    # checkov: scanner for infrastructure as code; the only one is the OpenTofu
+    # of an example, a platform of tests, not of production
     - checkov
     # isort: sorts Python imports; ruff sorts them (rule I)
     - isort
@@ -117,8 +118,11 @@ lint:
     # renovate: validates the Renovate configuration; Renovate validates it
     # itself on every run, and the linter is a heavy npm package
     - renovate
+    # tflint: lints Terraform; the OpenTofu of the examples is checked with tofu
+    # validate and tofu fmt, and the rules of AWS are a plugin that it downloads
+    - tflint
     # trivy: scanner for containers, infrastructure as code and dependencies;
-    # nothing to scan here
+    # nothing to scan here, as for checkov
     - trivy
     # trufflehog: secret scanner; not needed here
     - trufflehog

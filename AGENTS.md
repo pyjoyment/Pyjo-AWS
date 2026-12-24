@@ -361,6 +361,46 @@ reached by the user agents of the providers, and a server in a thread is
 not either, as the event loops of Pyjo are not safe in threads; the
 endpoints are those of the environment, as in production.
 
+## The Metrics
+
+The metrics of an application go to CloudWatch with OTLP, which
+Pyjo-OpenTelemetry has, not with `PutMetricData`, whose metrics have no
+histograms of buckets and are billed each. The endpoint is the one of the
+service `monitoring`, which takes OTLP over HTTP with JSON, and the cumulative
+metrics of `Pyjo.Metrics` as they are: PromQL of CloudWatch has their
+temporality in the label `__temporality__`, and its `rate` and `increase`
+assume it. It makes exponential buckets of the explicit ones, so a quantile is
+as good as the boundaries of the histogram, and the default ones of
+OpenTelemetry are of milliseconds, too wide for seconds. The distribution gives
+what only AWS knows, the signature and the resource, and does not depend on
+Pyjo-OpenTelemetry, whose exporter takes any function as `authorize` and any
+mapping as the resource.
+
+`authorize` of `Pyjo.AWS.Client` signs a transaction that somebody else made
+before it starts, not in its event `start` as those of the client, which cannot
+wait for the credentials: the headers that the user agent adds later are not
+signed, and the URL has to be absolute. A signature has the time of its request,
+so the exporter asks for one for each attempt. A request to CloudWatch is
+signed as `monitoring`, and one to its PromQL, `/api/v1/query` of the same host,
+too.
+
+`Pyjo.AWS.Resource` has the names of the resource detectors of AWS in
+opentelemetry-python-contrib, and the account, the region and the zone on ECS,
+which those leave out, from the ARN of the task. It leaves out the names of the
+log groups, as each attribute of the resource is a label of each series, and
+`container.id` comes from the metadata of the task, as `/proc/self/cgroup` of
+Fargate does not have it. EKS is the issuer of the token of the service account,
+without a request to the API of Kubernetes, which would need a role for the name
+of the cluster. The metadata of a task that does not answer is an error, as the
+environment says that it is there, and the one of EC2 is not. It is detected in
+`after_server_start`, in each worker, not at the load of the application, which
+`generate` and the tests do outside of AWS.
+
+The requests of the metadata endpoints are in the metrics of the application by
+default, as any request of a user agent, so their providers take `metrics`,
+which the chain and a profile give them from their own user agent: the client of
+the example has a user agent with a `Pyjo.Metrics` that no reader collects.
+
 ## The Examples
 
 `examples/` has the scripts that show what the distribution is for, a few
@@ -402,6 +442,22 @@ that accepts gzip, so that the large object comes in chunks, and a client
 that goes away before its end is the case of the closed connection. The
 content of `slow.txt` comes after its headers, as of S3 over TLS, whose empty
 chunk a server on the loopback without TLS does not send otherwise.
+
+`examples/ecs_metrics` is an application on ECS with its OpenTofu, and
+`t/examples/ecs_metrics.py` runs it with the environment of a task of Fargate
+against the metadata and the credentials of the task and a CloudWatch of its
+own, or requests the service of `TEST_ECS_METRICS_URL`, whose metrics are in
+CloudWatch, which the test does not read. ECS ignores the `HEALTHCHECK` of an
+image, so the definition of the task has one, and gives a container the time of
+`stopTimeout` after `TERM`, which the graceful stop and the last export share.
+
+The inline metadata of the application takes Pyjo-AWS and Pyjo-OpenTelemetry
+from the archives of their branches `main` while their releases do not have what
+the example uses: the image has neither git nor the checkout, whose files are
+outside the context of its build. `[tool.uv.sources]` of `pyproject.toml` takes
+Pyjo-OpenTelemetry from Git for the group `test`, which the test of the example
+needs; the distribution itself does not depend on it. The sources go away with
+the releases.
 
 ## Imports of the Package
 

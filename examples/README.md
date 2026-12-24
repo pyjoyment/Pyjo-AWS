@@ -1,15 +1,16 @@
 # Examples
 
-Short scripts that show what Pyjo-AWS does, with the credentials that the AWS
+Scripts that show what Pyjo-AWS does, with the credentials that the AWS
 CLI finds, of any kind: the environment, a profile with its keys, SSO, a
 session of `aws login`, a role or `credential_process`, a web identity, the
 container of ECS or EKS Pod Identity, or the instance of EC2.
 
 ## Layout
 
-| Script  | What it does                                                         |
-| ------- | -------------------------------------------------------------------- |
-| `s3.py` | serves a bucket of S3 as a website, an application of Pyjoyment.Lite |
+| Script         | What it does                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| `ecs_metrics/` | an application on Amazon ECS that sends its metrics to CloudWatch, deployed with OpenTofu |
+| `s3.py`        | serves a bucket of S3 as a website, an application of Pyjoyment.Lite                      |
 
 ## Running
 
@@ -33,6 +34,11 @@ AWS CLI does, and the one of `AWS_PROFILE` does not.
 
 A profile of SSO needs a token of `aws sso login --profile myprofile` first,
 and a profile of a session of the console `aws login --profile myprofile`.
+
+The application of `ecs_metrics/` runs on Amazon ECS, on Fargate, and sends its
+metrics to CloudWatch with the plugin of Pyjo-OpenTelemetry and the credentials
+of Pyjo-AWS, with a dashboard of them, as
+[`ecs_metrics/README.md`](ecs_metrics/README.md) says.
 
 The tests in [`t/examples/`](../t/examples) check the scripts, and the
 documentation shows them on its page of examples.

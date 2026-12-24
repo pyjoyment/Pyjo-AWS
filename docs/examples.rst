@@ -19,3 +19,19 @@ of a folder, or the list of its folders and objects. ::
 
 .. include:: ../examples/s3.py
    :code: python
+
+
+Metrics on Amazon ECS
+---------------------
+
+An application on Amazon ECS that sends its metrics to CloudWatch, with the
+plugin of the distribution Pyjo-OpenTelemetry, the signature of
+:meth:`~Pyjo.AWS.Client.Pyjo_AWS_Client.authorize` and the attributes of
+:mod:`Pyjo.AWS.Resource`, without an agent. The directory of the example has the
+OpenTofu that deploys it on Fargate, with a dashboard, and its ``README.md``
+says how, and what it costs. ::
+
+    uv run python examples/ecs_metrics/app/app.py daemon
+
+.. include:: ../examples/ecs_metrics/app/app.py
+   :code: python
