@@ -224,9 +224,9 @@ class Pyjo_AWS_Credentials_Profile(Provider.object):
         elif credential_source == 'Environment':
             source = Environment.new(ua=self.ua)
         elif credential_source == 'Ec2InstanceMetadata':
-            source = InstanceMetadata.new(config=config, refresh=self.refresh)
+            source = InstanceMetadata.new(config=config, refresh=self.refresh, metrics=self.ua.metrics)
         elif credential_source == 'EcsContainer':
-            source = Container.new(refresh=self.refresh)
+            source = Container.new(refresh=self.refresh, metrics=self.ua.metrics)
         else:
             raise Pyjo.Exception.new(f'Invalid credential_source {credential_source} of the profile {name} of AWS')
 

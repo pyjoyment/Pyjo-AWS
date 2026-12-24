@@ -41,6 +41,7 @@ Classes
 """
 
 import Pyjo.Exception
+import Pyjo.Metrics
 import Pyjo.Transaction.HTTP
 import Pyjo.URL
 import Pyjo.UserAgent
@@ -77,6 +78,7 @@ class Pyjo_AWS_Credentials_Container(Provider.object):
         token_file: str | None = None,
         timeout: float = 2,
         attempts: int = 3,
+        metrics: Pyjo.Metrics.object | None = None,
         ua: Pyjo.UserAgent.object | None = None,
         **kwargs: Any,
     ) -> None:
@@ -90,9 +92,11 @@ class Pyjo_AWS_Credentials_Container(Provider.object):
         Construct a new :mod:`Pyjo.AWS.Credentials.Container` object, with
         the options of :mod:`Pyjo.AWS.Credentials.Provider`, and the URI and
         the token of the environment without ``relative_uri`` and
-        ``full_uri``.
+        ``full_uri``. The new user agent of the provider, which it has without
+        ``ua``, records its requests to ``metrics``, or to those of any user
+        agent.
         """
-        super().__init__(ua=ua or _user_agent(timeout), **kwargs)
+        super().__init__(ua=ua or _user_agent(timeout, metrics), **kwargs)
 
         environment = relative_uri is None and full_uri is None
 
@@ -222,8 +226,8 @@ class Pyjo_AWS_Credentials_Container(Provider.object):
 
 # A user agent without kept connections, as the credentials come once an hour, so that a long program does not keep
 # a socket to the agent open
-def _user_agent(timeout: float) -> Pyjo.UserAgent.object:
-    return Pyjo.UserAgent.new(connect_timeout=timeout, inactivity_timeout=timeout, max_connections=0)
+def _user_agent(timeout: float, metrics: Pyjo.Metrics.object | None) -> Pyjo.UserAgent.object:
+    return Pyjo.UserAgent.new(connect_timeout=timeout, inactivity_timeout=timeout, max_connections=0, metrics=metrics)
 
 
 def _credentials(url: str, tx: Pyjo.Transaction.HTTP.object) -> Credentials.object:
