@@ -116,6 +116,16 @@ except Pyjo.AWS.Error.object as e:
     print(e.code, e.status, e.request_id)
 ```
 
+The metrics of an application of Pyjoyment come to CloudWatch: on AWS Lambda from
+the log of the function, with the plugin `CloudWatch`, and from a server, as on
+ECS, with the plugin of
+[Pyjo-OpenTelemetry](https://github.com/pyjoyment/Pyjo-OpenTelemetry), whose
+requests the client signs, as [`examples`](examples) show:
+
+```python
+plugin('CloudWatch', namespace='Shop')
+```
+
 `Pyjo.AWS.SigV4` signs a request of the user agent without the client, as
 in the event `start` of the user agent, with the credentials of the
 environment, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and

@@ -35,6 +35,12 @@ test = ["Pyjo-OpenTelemetry"]
 
 [tool.uv]
 default-groups = ["test"]
+# uv builds the checkout of the example lambda_metrics again after a change of a module, not of pyproject.toml only
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "Pyjo/**/*.py" },
+  { file = "Pyjoyment/**/*.py" },
+]
 
 # authorize of Pyjo.OpenTelemetry is not released yet: its Git repository until its release
 [tool.uv.sources]
@@ -45,13 +51,22 @@ Pyjo-OpenTelemetry = { git = "https://github.com/pyjoyment/Pyjo-OpenTelemetry", 
 [tool.uv.dependency-groups]
 docs = { requires-python = ">=3.14" }
 
-# Only the package Pyjo.AWS: the package Pyjo is the one of Pyjoyment, whose namespace extend_path keeps open
+# Only the package Pyjo.AWS and the plugin: the packages Pyjo, Pyjoyment and Pyjoyment.Plugin are those of Pyjoyment,
+# whose namespaces extend_path keeps open
 [tool.hatch.build.targets.wheel]
-only-include = ["Pyjo/AWS"]
+only-include = ["Pyjo/AWS", "Pyjoyment/Plugin/CloudWatch.py"]
 
 # The files of the distribution, as in Pyjoyment, and not the files of the tools, as .trunk
 [tool.hatch.build.targets.sdist]
-include = ["/Pyjo", "/t", "/docs", "/.proverc", "/LICENSE", "/README.md"]
+include = [
+  "/Pyjo",
+  "/Pyjoyment",
+  "/t",
+  "/docs",
+  "/.proverc",
+  "/LICENSE",
+  "/README.md",
+]
 
 [tool.ruff]
 line-length = 120
@@ -98,4 +113,4 @@ lines-after-imports = 2
 venvPath = "."
 venv = ".venv"
 typeCheckingMode = "off"
-strict = ["Pyjo/AWS/**"]
+strict = ["Pyjo/AWS/**", "Pyjoyment/Plugin/CloudWatch.py"]
