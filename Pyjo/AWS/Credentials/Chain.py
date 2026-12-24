@@ -118,7 +118,7 @@ class Pyjo_AWS_Credentials_Chain(Provider.object):
         New providers of the SDKs of AWS, with :attr:`config` and the user
         agent of the chain, in their order, but the container and the
         instance metadata, which have user agents of their own, with short
-        timeouts, and without the environment and the web identity of the
+        timeouts and the metrics of the one of the chain, and without the environment and the web identity of the
         environment for an
         :attr:`~Pyjo.AWS.Config.Pyjo_AWS_Config.explicit_profile`.
         """
@@ -131,8 +131,8 @@ class Pyjo_AWS_Credentials_Chain(Provider.object):
         return [
             *providers,
             Profile.new(config=self.config, ua=self.ua, refresh=self.refresh),
-            Container.new(refresh=self.refresh),
-            InstanceMetadata.new(config=self.config, refresh=self.refresh),
+            Container.new(refresh=self.refresh, metrics=self.ua.metrics),
+            InstanceMetadata.new(config=self.config, refresh=self.refresh, metrics=self.ua.metrics),
         ]
 
     async def fetch(self) -> Credentials.object | None:

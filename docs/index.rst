@@ -33,4 +33,5 @@
     api/Pyjo_AWS_Protocol_Query
     api/Pyjo_AWS_Protocol_RestJSON
     api/Pyjo_AWS_Protocol_RestXML
+    api/Pyjo_AWS_Resource
     api/Pyjo_AWS_SigV4

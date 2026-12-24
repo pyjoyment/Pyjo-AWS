@@ -515,6 +515,7 @@ wheels = [
 name = "pyjo-aws"
 version = "0.2.1.dev1"
 source = { editable = "." }
+default-groups = ["test"]
 dependencies = [
     { name = "pyjoyment" },
 ]
@@ -527,6 +528,9 @@ cryptography = [
 [package.dev-dependencies]
 docs = [
     { name = "sphinx", marker = "python_full_version >= '3.14'" },
+]
+test = [
+    { name = "pyjo-opentelemetry" },
 ]
 
 [package.group-requires-python]
@@ -541,6 +545,15 @@ provides-extras = ["cryptography"]
 
 [package.metadata.requires-dev]
 docs = [{ name = "sphinx", marker = "python_full_version >= '3.14'", specifier = ">=9.2.0" }]
+test = [{ name = "pyjo-opentelemetry", git = "https://github.com/pyjoyment/Pyjo-OpenTelemetry?branch=main" }]
+
+[[package]]
+name = "pyjo-opentelemetry"
+version = "0.1.0.dev1"
+source = { git = "https://github.com/pyjoyment/Pyjo-OpenTelemetry?branch=main#3ac8671d3e8cdf1f439c66071852249a053093de" }
+dependencies = [
+    { name = "pyjoyment" },
+]
 
 [[package]]
 name = "pyjoyment"

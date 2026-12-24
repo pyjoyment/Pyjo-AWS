@@ -47,6 +47,7 @@ Classes
 """
 
 import Pyjo.Exception
+import Pyjo.Metrics
 import Pyjo.Transaction.HTTP
 import Pyjo.UserAgent
 
@@ -84,6 +85,7 @@ class Pyjo_AWS_Credentials_InstanceMetadata(Provider.object):
         timeout: float | None = None,
         attempts: int | None = None,
         config: Config.object | None = None,
+        metrics: Pyjo.Metrics.object | None = None,
         ua: Pyjo.UserAgent.object | None = None,
         **kwargs: Any,
     ) -> None:
@@ -107,12 +109,16 @@ class Pyjo_AWS_Credentials_InstanceMetadata(Provider.object):
         environment variable or ``metadata_service_timeout`` of the profile,
         or 1 second, of a new
         :attr:`~Pyjo.AWS.Credentials.Provider.Pyjo_AWS_Credentials_Provider.ua` of the provider, which keeps no
-        connections, as the credentials come once an hour.
+        connections, as the credentials come once an hour, and records its
+        requests to the ``metrics`` of the argument, or to those of any user
+        agent.
         """
 
         super().__init__(
             ua=ua
-            or Pyjo.UserAgent.new(connect_timeout=self.timeout, inactivity_timeout=self.timeout, max_connections=0),
+            or Pyjo.UserAgent.new(
+                connect_timeout=self.timeout, inactivity_timeout=self.timeout, max_connections=0, metrics=metrics
+            ),
             **kwargs,
         )
 
@@ -178,17 +184,7 @@ class Pyjo_AWS_Credentials_InstanceMetadata(Provider.object):
         The credentials of the role of the instance, or ``None`` without the
         service or a role.
         """
-        if self.disabled:
-            return None
-
-        tx = await self._request('PUT', '/latest/api/token', {'X-aws-ec2-metadata-token-ttl-seconds': str(TTL)})
-        if tx is None:
-            return None
-        headers: dict[str, str] = {}
-        code = tx.res.code
-        if code == 200:
-            headers['X-aws-ec2-metadata-token'] = tx.res.text.strip()
-        elif code not in (403, 404, 405) or self.v1_disabled:
+        if (headers := await self._headers()) is None:
             return None
 
         tx = await self._request('GET', _PATH, headers)
@@ -219,6 +215,36 @@ class Pyjo_AWS_Credentials_InstanceMetadata(Provider.object):
             expiration=Credentials.parse_time(expiration) if isinstance(expiration, str) and expiration else None,
             provider='imds',
         )
+
+    async def texts(self, *paths: str) -> list[str | None] | None:
+        """::
+
+            id, name = await provider.texts('/latest/meta-data/instance-id', '/latest/meta-data/hostname')
+
+        The texts of paths of the service, of one token, for a coroutine that
+        :mod:`Pyjo.Steps` runs, as the one of :mod:`Pyjo.AWS.Resource`, each
+        ``None`` for a path that the service does not have, or ``None``
+        without the service.
+        """
+        if (headers := await self._headers()) is None:
+            return None
+        texts: list[str | None] = []
+        for path in paths:
+            tx = await self._request('GET', path, headers)
+            texts.append(tx.res.text if tx is not None and tx.res.code == 200 else None)
+        return texts
+
+    # The token of a session of IMDSv2, no header for IMDSv1, or None without the service
+    async def _headers(self) -> dict[str, str] | None:
+        if self.disabled:
+            return None
+        tx = await self._request('PUT', '/latest/api/token', {'X-aws-ec2-metadata-token-ttl-seconds': str(TTL)})
+        if tx is None:
+            return None
+        code = tx.res.code
+        if code == 200:
+            return {'X-aws-ec2-metadata-token': tx.res.text.strip()}
+        return None if code not in (403, 404, 405) or self.v1_disabled else {}
 
     # A request of the service, tried again after an error of the connection or of the service, or None after the
     # last attempt, as a machine that is not an instance of EC2 has no service

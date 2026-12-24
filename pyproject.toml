@@ -30,6 +30,15 @@ Documentation = "https://pyjoyment.readthedocs.io/projects/pyjo-aws/en/stable/"
 # Sphinx of docs/, which Read the Docs and the workflow Docs install with uv sync --group docs
 [dependency-groups]
 docs = ["sphinx>=9.2.0"]
+# The exporter of the example ecs_metrics, which its test runs with the client
+test = ["Pyjo-OpenTelemetry"]
+
+[tool.uv]
+default-groups = ["test"]
+
+# authorize of Pyjo.OpenTelemetry is not released yet: its Git repository until its release
+[tool.uv.sources]
+Pyjo-OpenTelemetry = { git = "https://github.com/pyjoyment/Pyjo-OpenTelemetry", branch = "main" }
 
 # The documentation is built with Python 3.14 of Read the Docs and 3.15 of the workflow Docs, not with the lowest Python
 # of the distribution, which a new Sphinx may not support, as Sphinx 9.2 does not support 3.12

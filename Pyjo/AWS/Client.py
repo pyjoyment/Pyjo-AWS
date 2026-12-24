@@ -45,6 +45,16 @@ own steps, as a role of STS with the credentials of its source: ::
         source = await self.source.steps()
         dom = await sts.steps(Query('AssumeRole', {...}, version='2011-06-15'), source)
 
+A request that somebody else made is signed by
+:meth:`~Pyjo_AWS_Client.authorize`, as those of ``Pyjo.OpenTelemetry``, of the
+distribution Pyjo-OpenTelemetry, which sends the metrics of an application to
+CloudWatch, whose requests have 1000 data points at most, with the attributes of
+:mod:`Pyjo.AWS.Resource`: ::
+
+    # Pyjoyment.Lite, with the requests of the credentials left out of the metrics of the application
+    aws = Pyjo.AWS.Client.new(service='monitoring', ua=Pyjo.UserAgent.new(metrics=Pyjo.Metrics.new()))
+    plugin('OpenTelemetry', endpoint=aws.endpoint_url(), authorize=aws.authorize, max_data_points=1000)
+
 See also
 --------
 
@@ -186,6 +196,28 @@ class Pyjo_AWS_Client(Pyjo.Base.object):
         Send the requests without a signature, false by default, as those of
         SSO and SSO OIDC, which have a token of their own.
         """
+
+    def authorize(self, tx: Pyjo.Transaction.HTTP.object) -> Pyjo.Promise.object:
+        """::
+
+            promise = client.authorize(ua.build_tx('POST', 'https://monitoring.eu-central-1.amazonaws.com/v1/metrics',
+                                                   json=metrics))
+
+        Sign the request of a transaction that somebody else made and starts,
+        with an absolute URL and its whole body, non-blocking, and return a
+        :mod:`Pyjo.Promise` object that is fulfilled with the transaction. The
+        credentials are those of :meth:`call_p`, got again before they expire,
+        and an :attr:`unsigned` client signs nothing. A signature is valid for
+        a few minutes, so a request that is sent again needs a new one.
+        """
+        if self.unsigned:
+            return Pyjo.Promise.resolve(tx)
+
+        def signed(credentials: Credentials.object | None) -> Pyjo.Transaction.HTTP.object:
+            self.signer(_required(credentials)).sign(tx.req)
+            return tx
+
+        return self.credentials.credentials_p().then(signed)
 
     def call[T](self, call: Protocol.object[T]) -> T:
         """::

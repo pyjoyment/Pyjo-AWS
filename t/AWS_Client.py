@@ -7,16 +7,19 @@ import Pyjo.AWS.Protocol.JSON
 import Pyjo.AWS.Protocol.Query
 import Pyjo.AWS.Protocol.RestJSON
 import Pyjo.AWS.Protocol.RestXML
+import Pyjo.AWS.SigV4
 import Pyjo.Date
 import Pyjo.Exception
 import Pyjo.File
 import Pyjo.Promise
+import Pyjo.Server.Daemon
 import Pyjo.UserAgent
 
 from Pyjo.Test import *
 from Pyjoyment.Lite import *
 
 import contextlib
+import gzip
 import os
 import re
 import time
@@ -226,6 +229,23 @@ def object_action(c):
         '<RequestId>request-4</RequestId></Error>',
         404,
     )
+
+
+# The signature that the server makes of the headers which the client has signed, of what has come
+@post('/v1/metrics')
+def metrics_action(c):
+    remember(c)
+    req = c.req
+    signed = re.search(r'SignedHeaders=([^,]+), Signature=(\w+)$', req.headers.authorization or '')
+    if signed is None:
+        return c.render(json={'valid': None})
+    copy = Pyjo.UserAgent.new().build_tx(req.method, req.url.to_abs(), req.body).req
+    for name in copy.headers.names():
+        copy.headers.remove(name)
+    for name in signed[1].split(';'):
+        copy.headers.header(name, req.headers.header(name))
+    signer = Pyjo.AWS.SigV4.new(service='monitoring', region='eu-central-1', credentials=Static().credentials())
+    c.render(json={'valid': signer.signature(copy) == signed[2], 'headers': signed[1]})
 
 
 FEED = '<?xml version="1.0"?>\n<feed>\n  <title>News &amp; more</title>\n</feed>\n'
@@ -481,6 +501,44 @@ with subtest('Credentials'):
         re.compile(r'^POST http://127\.0\.0\.1:1/: '),
         'error of the connection',
     )
+
+with subtest('Authorization of a transaction'):
+    provider = Static()
+    monitoring = client('monitoring', credentials=provider)
+
+    # The user agent of somebody else, which starts its transaction itself, and adds headers that are not signed
+    other = Pyjo.UserAgent.new(max_connections=0)
+    body = gzip.compress(b'{"resourceMetrics":[]}', mtime=0)
+
+    async def send(client, body=body):
+        headers = {'Content-Type': 'application/json', 'Content-Encoding': 'gzip'}
+        tx = other.build_tx('POST', f'{url}/v1/metrics', headers, body)
+        ok((await client.authorize(tx)) is tx, 'the transaction')
+        return (await other.start_p(tx)).res.json()
+
+    with Pyjo.Server.Daemon.new(app=app, listen=['http://127.0.0.1'], silent=True) as daemon:
+        url = f'http://127.0.0.1:{daemon.start().ports()[0]}'
+        result = wait(Pyjo.Promise.new(send(monitoring)))['value']
+        ok(result['valid'], 'valid signature')
+        for name in ('content-encoding', 'content-type', 'host', 'x-amz-date', 'x-amz-security-token'):
+            ok(name in result['headers'].split(';'), f'signed {name}')
+        like_ok(seen['authorization'], re.compile(r'/eu-central-1/monitoring/aws4_request, '), 'scope')
+        ok(seen['body'] == body, 'the body as it is')
+        ok(wait(Pyjo.Promise.new(send(monitoring)))['value']['valid'], 'valid signature again')
+        is_ok(provider.fetched, 1, 'credentials once')
+
+        # The credentials that are about to expire are got again
+        provider.cached.expiration = Pyjo.Date.new(time.time() + 60)
+        ok(wait(Pyjo.Promise.new(send(monitoring)))['value']['valid'], 'valid signature of new credentials')
+        is_ok(provider.fetched, 2, 'credentials again')
+
+        unsigned = client('monitoring', credentials=Nothing(), unsigned=True)
+        is_ok(wait(Pyjo.Promise.new(send(unsigned)))['value'], {'valid': None}, 'unsigned')
+
+    tx = other.build_tx('GET', 'http://127.0.0.1/v1/metrics')
+    result = wait(client('monitoring', credentials=Nothing()).authorize(tx))
+    like_ok(str(result['error']), re.compile(r'^No credentials of AWS'), 'no credentials')
+    is_ok(tx.req.headers.authorization, None, 'no header')
 
 with subtest('Steps of a provider'):
 
