@@ -23,7 +23,8 @@ the SDKs of AWS do, and :mod:`Pyjo.AWS.Config` reads the shared configuration
 files of AWS. :mod:`Pyjo.AWS.Resource` has the attributes of the platform, as
 the task of ECS, for the metrics of an application, which
 :meth:`~Pyjo.AWS.Client.Pyjo_AWS_Client.authorize` of the client signs for
-CloudWatch.
+CloudWatch, and the plugin :mod:`Pyjoyment.Plugin.CloudWatch` writes the metrics
+of an application on AWS Lambda to its log, with :mod:`Pyjo.AWS.EmbeddedMetrics`.
 
 It is for a program that needs a few calls of AWS and no dependency for them,
 not a replacement of the SDKs of AWS, which have every API.
@@ -32,7 +33,8 @@ See also
 --------
 
 :mod:`Pyjo.AWS.Client`, :mod:`Pyjo.AWS.SigV4`, :mod:`Pyjo.AWS.Credentials`,
-:mod:`Pyjo.AWS.Config`, :mod:`Pyjo.AWS.Resource`, :mod:`Pyjo.UserAgent`, :mod:`Pyjoyment`, https://github.com/pyjoyment/Pyjoyment.
+:mod:`Pyjo.AWS.Config`, :mod:`Pyjo.AWS.EmbeddedMetrics`,
+:mod:`Pyjo.AWS.Resource`, :mod:`Pyjoyment.Plugin.CloudWatch`, :mod:`Pyjo.UserAgent`, :mod:`Pyjoyment`, https://github.com/pyjoyment/Pyjoyment.
 """
 
 import importlib.metadata

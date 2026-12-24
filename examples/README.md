@@ -7,10 +7,11 @@ container of ECS or EKS Pod Identity, or the instance of EC2.
 
 ## Layout
 
-| Script         | What it does                                                                              |
-| -------------- | ----------------------------------------------------------------------------------------- |
-| `ecs_metrics/` | an application on Amazon ECS that sends its metrics to CloudWatch, deployed with OpenTofu |
-| `s3.py`        | serves a bucket of S3 as a website, an application of Pyjoyment.Lite                      |
+| Script            | What it does                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| `ecs_metrics/`    | an application on Amazon ECS that sends its metrics to CloudWatch, deployed with OpenTofu          |
+| `lambda_metrics/` | an application on AWS Lambda whose metrics come to CloudWatch from its log, deployed with OpenTofu |
+| `s3.py`           | serves a bucket of S3 as a website, an application of Pyjoyment.Lite                               |
 
 ## Running
 
@@ -39,6 +40,10 @@ The application of `ecs_metrics/` runs on Amazon ECS, on Fargate, and sends its
 metrics to CloudWatch with the plugin of Pyjo-OpenTelemetry and the credentials
 of Pyjo-AWS, with a dashboard of them, as
 [`ecs_metrics/README.md`](ecs_metrics/README.md) says.
+
+The application of `lambda_metrics/` runs on AWS Lambda, and writes its metrics to
+the log of the function with the plugin `CloudWatch`, of which CloudWatch makes
+metrics, as [`lambda_metrics/README.md`](lambda_metrics/README.md) says.
 
 The tests in [`t/examples/`](../t/examples) check the scripts, and the
 documentation shows them on its page of examples.

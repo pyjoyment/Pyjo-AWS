@@ -401,6 +401,41 @@ default, as any request of a user agent, so their providers take `metrics`,
 which the chain and a profile give them from their own user agent: the client of
 the example has a user agent with a `Pyjo.Metrics` that no reader collects.
 
+## The Metrics of AWS Lambda
+
+Lambda freezes the process between the invocations and stops it without a
+notice, so there is neither a timer nor an end of the server to export the
+metrics at, and a request would make each invocation longer. So
+`Pyjo.AWS.EmbeddedMetrics` writes them as lines of the Embedded Metric Format to
+the standard output, and `Pyjoyment.Plugin.CloudWatch` does it in the event
+`finish` of the transaction: the server subscribes to it first and has recorded
+the duration of the request there, and the event comes before the handler
+returns, or after the last chunk of a streaming response, both before the
+runtime asks for the next invocation. The hook `after_server_start` does not run
+on Lambda, so the plugin subscribes when it is registered. It is active only with
+`AWS_LAMBDA_FUNCTION_NAME`, as a line for each request in the output of a server
+would be noise.
+
+CloudWatch sums what it gets, and the metrics of `Pyjo.Metrics` are cumulative, so
+the reader keeps the last values and writes the differences. The minimum and the
+maximum of a histogram are those since the start, and cannot be made into the
+ones of an invocation, so they are only bounds. The format has no buckets, only a
+number or an array of 100 of them: one value is the difference of the sum, exact,
+and several are placed in their buckets, all at the same share between the
+bounds, the one that gives the exact sum, which is always between 0 and 1. The
+values in the place of buckets give the percentiles of CloudWatch, which a set of
+statistics would not.
+
+Each combination of attributes has a line of its own, as a name can have one
+value in a document, and an attribute that is not a dimension is a field of the
+line. Each combination of the values of the dimensions is billed as a metric, so
+only the route and the status are dimensions by default, and
+`http.server.active_requests`, always 0 at the end of a request, and the metrics
+of the versions are left out. A document that breaks a limit of the format loses
+its metrics without an error in the log, so the test validates the lines with the
+schema of the documentation of AWS; the metrics `EMFParsingErrors` and
+`EMFValidationErrors` of the namespace `AWS/Logs` tell it in production.
+
 ## The Examples
 
 `examples/` has the scripts that show what the distribution is for, a few
@@ -451,7 +486,13 @@ CloudWatch, which the test does not read. ECS ignores the `HEALTHCHECK` of an
 image, so the definition of the task has one, and gives a container the time of
 `stopTimeout` after `TERM`, which the graceful stop and the last export share.
 
-The inline metadata of the application takes Pyjo-AWS and Pyjo-OpenTelemetry
+`examples/lambda_metrics` is an application on Lambda with its OpenTofu, whose ZIP
+file has no layers: a distribution that the public layer of Pyjoyment has too, as
+Pyjo-AWS, is the one of the layer, so a module that is not released yet would not
+be found. uv builds the checkout for it, whose `cache-keys` in `pyproject.toml`
+name the modules, as uv would take an older build for the same `pyproject.toml`.
+
+The inline metadata of the application of `ecs_metrics` takes Pyjo-AWS and Pyjo-OpenTelemetry
 from the archives of their branches `main` while their releases do not have what
 the example uses: the image has neither git nor the checkout, whose files are
 outside the context of its build. `[tool.uv.sources]` of `pyproject.toml` takes
@@ -461,7 +502,8 @@ the releases.
 
 ## Imports of the Package
 
-The modules of the distribution import the package and each other relatively,
+The plugin, whose package is the one of Pyjoyment, imports the reader with
+`importlib`, as pyright does not find `Pyjo.AWS` there either. The modules of the distribution import the package and each other relatively,
 `from .. import Credentials` and `from . import SigV4`, not as `import Pyjo.AWS.SigV4`:
 pyright takes `Pyjo` for the regular package of Pyjoyment in `.venv`, which
 hides the namespace that `extend_path` keeps open, so it does not find

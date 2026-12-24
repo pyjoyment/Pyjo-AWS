@@ -27,6 +27,7 @@
     api/Pyjo_AWS_Credentials_Static
     api/Pyjo_AWS_Credentials_WebIdentity
     api/Pyjo_AWS_ECDSA
+    api/Pyjo_AWS_EmbeddedMetrics
     api/Pyjo_AWS_Error
     api/Pyjo_AWS_Protocol
     api/Pyjo_AWS_Protocol_JSON
@@ -35,3 +36,4 @@
     api/Pyjo_AWS_Protocol_RestXML
     api/Pyjo_AWS_Resource
     api/Pyjo_AWS_SigV4
+    api/Pyjoyment_Plugin_CloudWatch

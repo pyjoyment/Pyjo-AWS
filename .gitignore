@@ -25,6 +25,9 @@ __pycache__/
 /examples/ecs_metrics/app/.dockerignore
 /examples/ecs_metrics/app/Dockerfile
 
+# The ZIP file that "generate lambda-zip" writes for OpenTofu
+/examples/lambda_metrics/function/dist/
+
 # Secrets, as in the rules of .claude/settings.json
 .env
 .env.*
