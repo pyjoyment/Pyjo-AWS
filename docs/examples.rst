@@ -35,3 +35,18 @@ says how, and what it costs. ::
 
 .. include:: ../examples/ecs_metrics/app/app.py
    :code: python
+
+
+Metrics on AWS Lambda
+---------------------
+
+An application on AWS Lambda whose metrics come to CloudWatch from the log of
+the function, with :mod:`Pyjoyment.Plugin.CloudWatch`, without a request and
+without a permission of its own. The directory of the example has the OpenTofu
+that deploys it with a dashboard, and its ``README.md`` says how, and what it
+costs. ::
+
+    uv run python examples/lambda_metrics/function/app.py daemon
+
+.. include:: ../examples/lambda_metrics/function/app.py
+   :code: python
