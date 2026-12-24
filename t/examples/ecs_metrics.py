@@ -109,6 +109,11 @@ try:
     with subtest('Application'):
         like_ok(ua.get(f'{base}/').res.text, r'^Hello Pyjoyment', 'hello')
         is_ok(ua.get(f'{base}/readyz').res.code, 200, 'ready')
+        # The path of the health check of the task, which ECS runs in the container
+        probe = re.search(
+            r'127\.0\.0\.1:8080(/[^\']*)', ROOT.child('examples', 'ecs_metrics', 'service.tf').slurp().decode()
+        )
+        is_ok(ua.get(f'{base}{probe[1] if probe else ""}').res.code, 200, 'health check of the task')
         for amount, paid in ((10, True), (0, False), (5, True)):
             tx = ua.post(f'{base}/orders', json={'amount': amount})
             is_deeply_ok((tx.res.code, tx.res.json()), (201, {'paid': paid}), f'order of {amount}')

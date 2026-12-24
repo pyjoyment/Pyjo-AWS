@@ -81,7 +81,7 @@ resource "aws_ecs_task_definition" "this" {
 
     # ECS does not read the HEALTHCHECK of the image. A new task replaces one that does not answer
     healthCheck = {
-      command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live', timeout=2)"]
+      command     = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/livez', timeout=2)"]
       interval    = 30
       retries     = 3
       startPeriod = 30
