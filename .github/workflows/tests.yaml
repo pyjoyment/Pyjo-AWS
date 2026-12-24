@@ -71,12 +71,7 @@ jobs:
         env:
           PYTHONDEVMODE: "1"
           PYJO_ASYNCIO_SLOW_CALLBACK: "5"
-          # PyPy 8.1.1 delegates throw() of await to the coroutine_wrapper of
-          # nested Pyjo.Steps with the (type, exc, tb) signature, whose warning
-          # would be raised in the place of the error thrown in, until the
-          # release of Pyjoyment with the workaround of pyjoyment/Pyjoyment#685
-          # (#64)
-          PYTHONWARNINGS: error::SyntaxWarning,error::DeprecationWarning${{ startsWith(matrix.python, 'pypy') && ',ignore:the (type:DeprecationWarning' || '' }}
+          PYTHONWARNINGS: error::SyntaxWarning,error::DeprecationWarning
           # The ref of a dispatch, a branch, a tag or a commit, whose
           # Pyjoyment of Git is installed over the release with `--with`,
           # not editable, as an installation from Git gets it.
