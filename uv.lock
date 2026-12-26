@@ -513,7 +513,7 @@ wheels = [
 
 [[package]]
 name = "pyjo-aws"
-version = "0.2.1.dev1"
+version = "0.3.0"
 source = { editable = "." }
 default-groups = ["test"]
 dependencies = [
