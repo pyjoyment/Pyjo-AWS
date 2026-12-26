@@ -62,13 +62,15 @@ def error(c, status, code, message):
     )
 
 
-# The signature of the request as it came, before the router reads its path, with the headers that it signs only
+# The signature of the request as it came, with its path before it is normalized, and with the headers that it signs only
 @hook('before_dispatch')
 def verify(c):
     m = AUTHORIZATION.match(c.req.headers.authorization or '')
     if not m or m[1] not in SECRETS or m[2] != 'eu-central-1':
         return error(c, 403, 'InvalidAccessKeyId', 'Unknown key')
-    headers = c.req.headers
+    req = c.req.clone()
+    req.url.path = c.req.raw_path
+    headers = req.headers
     for name in headers.names():
         if name.lower() not in m[3].split(';'):
             headers.remove(name)
@@ -81,7 +83,7 @@ def verify(c):
         double_encode=False,
         content_sha256=True,
     )
-    if signer.signature(c.req) != m[4]:
+    if signer.signature(req) != m[4]:
         error(c, 403, 'SignatureDoesNotMatch', 'Signature does not match')
 
 

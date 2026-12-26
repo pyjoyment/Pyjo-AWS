@@ -112,7 +112,7 @@ def remember(c):
     headers = c.req.headers
     seen.update(
         method=c.req.method,
-        path=c.req.url.path.to_str(),
+        path=c.req.raw_path,
         query=c.req.url.query.to_str(),
         authorization=headers.authorization,
         token=headers.header('X-Amz-Security-Token'),
