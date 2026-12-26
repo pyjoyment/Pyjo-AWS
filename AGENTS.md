@@ -492,13 +492,12 @@ Pyjo-AWS, is the one of the layer, so a module that is not released yet would no
 be found. uv builds the checkout for it, whose `cache-keys` in `pyproject.toml`
 name the modules, as uv would take an older build for the same `pyproject.toml`.
 
-The inline metadata of the application of `ecs_metrics` takes Pyjo-AWS and Pyjo-OpenTelemetry
-from the archives of their branches `main` while their releases do not have what
-the example uses: the image has neither git nor the checkout, whose files are
-outside the context of its build. `[tool.uv.sources]` of `pyproject.toml` takes
-Pyjo-OpenTelemetry from Git for the group `test`, which the test of the example
-needs; the distribution itself does not depend on it. The sources go away with
-the releases.
+The inline metadata of the application of `ecs_metrics` takes Pyjo-AWS from the
+archive of its branch `main` while its release does not have what the example
+uses: the image has neither git nor the checkout, whose files are outside the
+context of its build. The source goes away with the release. The group `test` of
+`pyproject.toml` has Pyjo-OpenTelemetry, which the test of the example needs; the
+distribution itself does not depend on it.
 
 ## Imports of the Package
 

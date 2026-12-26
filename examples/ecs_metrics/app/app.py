@@ -4,7 +4,6 @@
 #
 # [tool.uv.sources]
 # Pyjo-AWS = { url = "https://github.com/pyjoyment/Pyjo-AWS/archive/refs/heads/main.tar.gz" }
-# Pyjo-OpenTelemetry = { url = "https://github.com/pyjoyment/Pyjo-OpenTelemetry/archive/refs/heads/main.tar.gz" }
 # ///
 import Pyjo.AWS.Client
 import Pyjo.AWS.Resource
