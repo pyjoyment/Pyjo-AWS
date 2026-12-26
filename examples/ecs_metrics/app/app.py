@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["Pyjo-AWS>=0.2.1", "Pyjo-OpenTelemetry>=0.1.0"]
+# dependencies = ["Pyjo-AWS>=0.3.0", "Pyjo-OpenTelemetry>=0.1.0"]
 # ///
 import Pyjo.AWS.Client
 import Pyjo.AWS.Resource
