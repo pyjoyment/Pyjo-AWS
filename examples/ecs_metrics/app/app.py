@@ -1,10 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["Pyjo-AWS", "Pyjo-OpenTelemetry"]
-#
-# [tool.uv.sources]
-# Pyjo-AWS = { url = "https://github.com/pyjoyment/Pyjo-AWS/archive/refs/heads/main.tar.gz" }
-# Pyjo-OpenTelemetry = { url = "https://github.com/pyjoyment/Pyjo-OpenTelemetry/archive/refs/heads/main.tar.gz" }
+# dependencies = ["Pyjo-AWS>=0.2.1", "Pyjo-OpenTelemetry>=0.1.0"]
 # ///
 import Pyjo.AWS.Client
 import Pyjo.AWS.Resource
