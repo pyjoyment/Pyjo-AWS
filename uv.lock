@@ -545,18 +545,18 @@ provides-extras = ["cryptography"]
 
 [package.metadata.requires-dev]
 docs = [{ name = "sphinx", marker = "python_full_version >= '3.14'", specifier = ">=9.2.0" }]
-test = [{ name = "pyjo-opentelemetry", specifier = ">=0.1.0" }]
+test = [{ name = "pyjo-opentelemetry", specifier = ">=0.2.0" }]
 
 [[package]]
 name = "pyjo-opentelemetry"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyjoyment" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/70/255e118cc0de4caa13c7699bae9c8f5e4b4d1ad84cb6a2489056670ec677/pyjo_opentelemetry-0.1.0.tar.gz", hash = "sha256:f4d170cef07fe1aa400d2399915e4a82ca73ffee21ea0cd99185fcc6a8401e5e", size = 31724, upload-time = "2026-12-26T21:20:58.448Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e3/d0/6c51c6c81017c39b4c7f274488e0f1381383af715473b9bf276f601e2b9c/pyjo_opentelemetry-0.2.0.tar.gz", hash = "sha256:1134b8a3fbcf9f206f49f81e07f3feddcb3cd5dd00c17e92f9a322d4b9aa939f", size = 33761, upload-time = "2026-12-26T23:04:20.281Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/08/00/5fcd020f63ec1f89f932f0af0f6d2e93dba6dbc2e83340f75c7846ec6fbb/pyjo_opentelemetry-0.1.0-py3-none-any.whl", hash = "sha256:c8020bde5286de948ffb31551f57e4337b2ec07c858c27a7f995c5a6e0e0b58c", size = 20615, upload-time = "2026-12-26T21:20:57.478Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/6a/6d656a53407f56977616ba53864b0d22074166123ebca5ccce35ed2ef321/pyjo_opentelemetry-0.2.0-py3-none-any.whl", hash = "sha256:8bac336793e1c06758cbe411f55e3c967ecb287af401ccc3219a8d720a9697dd", size = 21551, upload-time = "2026-12-26T23:04:18.958Z" },
 ]
 
 [[package]]

@@ -31,7 +31,7 @@ Documentation = "https://pyjoyment.readthedocs.io/projects/pyjo-aws/en/stable/"
 [dependency-groups]
 docs = ["sphinx>=9.2.0"]
 # The exporter of the example ecs_metrics, which its test runs with the client
-test = ["Pyjo-OpenTelemetry>=0.1.0"]
+test = ["Pyjo-OpenTelemetry>=0.2.0"]
 
 [tool.uv]
 default-groups = ["test"]
