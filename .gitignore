@@ -21,6 +21,9 @@ __pycache__/
 *.tfstate.*
 *.tfvars
 
+# Logs, as the one of TF_LOG_PATH of OpenTofu
+*.log
+
 # The files that "generate dockerfile" writes for OpenTofu
 /examples/ecs_metrics/app/.dockerignore
 /examples/ecs_metrics/app/Dockerfile
